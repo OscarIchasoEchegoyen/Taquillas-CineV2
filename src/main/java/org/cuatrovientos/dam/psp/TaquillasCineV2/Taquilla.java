@@ -17,7 +17,6 @@ public class Taquilla implements Runnable {
 	private long tiempoTotalVentas = 0;
 
 	public Taquilla(String nombre) {
-		super();
 		this.nombre = nombre;
 	}
 
@@ -28,19 +27,30 @@ public class Taquilla implements Runnable {
 
 		try {
 
-			boolean taquillaAbierta = true;
+			while (!Thread.currentThread().isInterrupted()) {
 
-			while (taquillaAbierta) {
+				Cliente cliente = null;
 
-				Cliente cliente = colaClientes.recuperarSiguienteCliente();
+				int colaInicial = rand.nextInt(colaClientes.getNumeroColas());
+
+				for (int i = 0; i < colaClientes.getNumeroColas(); i++) {
+
+					int numeroCola = (colaInicial + i) % colaClientes.getNumeroColas();
+
+					cliente = colaClientes.recuperarSiguienteCliente(numeroCola);
+
+					if (cliente != null) {
+						break;
+					}
+				}
 
 				if (cliente != null) {
+
+					logConTimestamp("Atendiendo a " + cliente);
 
 					int tiempoVenta = rand.nextInt(
 							Configuracion.TIEMPO_MAXIMO_VENTA_MILLIS - Configuracion.TIEMPO_MINIMO_VENTA_MILLIS + 1)
 							+ Configuracion.TIEMPO_MINIMO_VENTA_MILLIS;
-
-					logConTimestamp("Atendiendo a " + cliente);
 
 					Thread.sleep(tiempoVenta);
 
@@ -50,14 +60,14 @@ public class Taquilla implements Runnable {
 
 					if (entradaVendida) {
 
-						colaClientes.finalizarAtencion(cliente);
-
 						logConTimestamp("Entrada vendida a " + cliente);
 
 					} else {
 
 						logConTimestamp("No quedan entradas para " + cliente);
 					}
+
+					colaClientes.finalizarAtencion(cliente);
 
 				} else {
 
