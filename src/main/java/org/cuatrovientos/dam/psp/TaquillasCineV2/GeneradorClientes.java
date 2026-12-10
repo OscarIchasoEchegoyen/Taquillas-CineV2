@@ -23,9 +23,7 @@ public class GeneradorClientes implements Runnable {
 
 		try {
 
-			boolean cineAbierto = true;
-
-			while (cineAbierto) {
+			while (!Thread.currentThread().isInterrupted()) {
 
 				int cantidadClientes = rand
 						.nextInt(Configuracion.MAXIMO_CLIENTES_MINUTO - Configuracion.MINIMO_CLIENTES_MINUTO + 1)
@@ -35,11 +33,22 @@ public class GeneradorClientes implements Runnable {
 
 				for (int i = 0; i < cantidadClientes; i++) {
 
+					if (Thread.currentThread().isInterrupted()) {
+						break;
+					}
+
 					Cliente cliente = new Cliente(++numeroCliente);
 
-					colaClientes.agregarCliente(cliente);
+					boolean introducido = colaClientes.agregarCliente(cliente);
 
-					logConTimestamp("Llega el cliente: " + cliente);
+					if (introducido) {
+
+						logConTimestamp("Cliente entra en una cola: " + cliente);
+
+					} else {
+
+						logConTimestamp("Todas las colas estan llenas. " + cliente + " no puede entrar.");
+					}
 
 					Thread.sleep(tiempoEntreClientes);
 				}
